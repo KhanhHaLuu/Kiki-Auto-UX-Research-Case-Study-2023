@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiki Auto — Inactive Users Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EEF1F5;
+  --bg-card: #ffffff;
+  --bg-elevated: #f7f9fb;
+  --text-primary: #1a1d23;
+  --text-secondary: #51576a;
+  --text-muted: #8b90a0;
+  --accent: #2d6abf;
+  --accent-light: rgba(45, 106, 191, 0.08);
+  --accent-green: #2a8a62;
+  --accent-green-light: rgba(42, 138, 98, 0.08);
+  --accent-warm: #c26a2e;
+  --accent-warm-light: rgba(194, 106, 46, 0.08);
+  --accent-rose: #b04960;
+  --border: rgba(0,0,0,0.06);
+  --border-hover: rgba(0,0,0,0.12);
+  --radius: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+body {
+  font-family: 'Karla', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 300;
+}
+
+::selection { background: var(--accent); color: white; }
+
+/* ===== PROGRESS ===== */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 101;
+  transition: width 0.1s linear;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0.7rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(16px);
+  background: rgba(238, 241, 245, 0.88);
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.3s ease;
+}
+
+nav.hidden { transform: translateY(-100%); }
+
+.nav-brand {
+  font-family: 'Karla', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-brand span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+.nav-links a.active { color: var(--accent); }
+.nav-links a.active::after { width: 100%; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 6rem 2rem 4rem;
+}
+
+.hero-content { max-width: 720px; }
+
+.hero-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1.75rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.1s forwards;
+}
+
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.25s forwards;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 500px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.75;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.4s forwards;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.55s forwards;
+}
+
+.hero-meta-item { text-align: center; }
+
+.hero-meta-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.hero-meta-value {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.8s forwards;
+}
+
+.scroll-cue .line {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--text-muted), transparent);
+  animation: scrollLine 2s ease infinite;
+}
+
+/* ===== SECTIONS ===== */
+section {
+  padding: 4.5rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+}
+
+.section-body {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 620px;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.section-body p + p { margin-top: 0.9rem; }
+
+/* ===== DIVIDER ===== */
+.section-divider {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.section-divider hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ===== RESEARCH QUESTIONS ===== */
+.rq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.rq-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+}
+
+.rq-card:hover { border-color: var(--border-hover); }
+
+.rq-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.rq-card:first-child .rq-num { color: var(--accent); }
+.rq-card:last-child .rq-num { color: var(--accent-warm); }
+
+.rq-card h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+}
+
+.rq-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ===== APPROACH PILLS ===== */
+.approach-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.approach-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.approach-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ===== IMAGE STACK ===== */
+.img-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.img-item {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.img-item:hover { border-color: var(--border-hover); }
+
+.img-item img {
+  width: 100%;
+  display: block;
+}
+
+.img-caption {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  font-weight: 400;
+}
+
+/* ===== FINDINGS TABS ===== */
+.findings-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+.f-tab {
+  flex: 1;
+  padding: 0.85rem 0.75rem;
+  background: transparent;
+  border: none;
+  font-family: 'Karla', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.3s;
+  position: relative;
+  text-align: center;
+}
+
+.f-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  transition: background 0.3s;
+}
+
+.f-tab:hover { color: var(--text-secondary); }
+.f-tab.active { color: var(--text-primary); font-weight: 500; }
+.f-tab[data-tab="1"].active::after { background: var(--accent); }
+.f-tab[data-tab="2"].active::after { background: var(--accent-warm); }
+.f-tab[data-tab="3"].active::after { background: var(--accent-green); }
+
+.f-tab .tab-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  display: block;
+  margin-bottom: 0.15rem;
+  opacity: 0.5;
+}
+
+.findings-panels { position: relative; }
+
+.f-panel {
+  display: none;
+  padding: 1.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  animation: fadeIn 0.35s ease;
+}
+
+.f-panel.active { display: block; }
+
+.f-panel-header {
+  margin-bottom: 1.25rem;
+}
+
+.f-panel-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  margin-bottom: 0.3rem;
+}
+
+.f-panel-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.f-panel-image {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.f-panel-image:hover { border-color: var(--border-hover); }
+
+.f-panel-image img {
+  width: 100%;
+  display: block;
+}
+
+/* ===== IMPACT CARDS ===== */
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.impact-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.impact-card:hover { border-color: var(--border-hover); }
+
+.impact-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+}
+
+.impact-card:nth-child(1)::before { background: var(--accent); }
+.impact-card:nth-child(2)::before { background: var(--accent-green); }
+
+.impact-card h3 {
+  font-family: 'Karla', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.impact-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* ===== LIGHTBOX ===== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.lightbox.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.lightbox-close:hover { background: rgba(255,255,255,0.2); }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+footer p {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+footer .author {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-d1 { transition-delay: 0.08s; }
+.reveal-d2 { transition-delay: 0.16s; }
+.reveal-d3 { transition-delay: 0.24s; }
+
+/* ===== KEYFRAMES ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  50.01% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .rq-grid { grid-template-columns: 1fr; }
+  .impact-grid { grid-template-columns: 1fr; }
+  .findings-tabs { flex-direction: column; }
+  section { padding: 3rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav id="mainNav">
+  <div class="nav-brand"><span>Kiki</span> Auto</div>
+  <ul class="nav-links">
+    <li><a href="#context" class="nav-link">Context</a></li>
+    <li><a href="#study" class="nav-link">Study</a></li>
+    <li><a href="#findings" class="nav-link">Findings</a></li>
+    <li><a href="#impact" class="nav-link">Impact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">UX Research Case Study</div>
+    <h1>Kiki Auto <em>Inactive Users</em></h1>
+    <p class="hero-desc">Investigating why users churned from Zalo AI's in-car voice assistant — and discovering they hadn't actually left.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Product</div>
+        <div class="hero-meta-value">Kiki Auto by Zalo AI</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Role</div>
+        <div class="hero-meta-value">UX Researcher</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Method</div>
+        <div class="hero-meta-value">Mixed Methods</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Year</div>
+        <div class="hero-meta-value">2023</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- PRODUCT PREVIEW -->
+<section id="product-preview">
+  <div class="img-stack reveal">
+    <div class="img-item" onclick="openLightbox(this)">
+      <img src="images/kiki-app.png" alt="Kiki Auto app store listing">
+      <div class="img-caption">Kiki Auto on the app store — hands-free voice assistant for in-car use</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- CONTEXT -->
+<section id="context">
+  <div class="section-label reveal">01 — Context</div>
+  <h2 class="section-title reveal reveal-d1">Users were disappearing,<br>but the data couldn't explain why</h2>
+  <div class="section-body reveal reveal-d2">
+    <p>Kiki Auto is a virtual assistant developed by Zalo AI, offering hands-free assistance for in-car activities such as navigation and music streaming.</p>
+    <p>In May 2023, the product team detected a number of users who had churned for at least 15 days. Log data was murky and the team could not pinpoint why users dropped.</p>
+    <p>Kiki Auto is a complex product installed within the car screen, making user interactions more intricate than with a traditional smartphone app. Issues often stem from a combination of human, hardware, and software errors — which cannot be accurately tracked by the product team alone.</p>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- STUDY DESIGN -->
+<section id="study">
+  <div class="section-label reveal">02 — Study Design</div>
+  <h2 class="section-title reveal reveal-d1">Mixed methods to match<br>a complex problem</h2>
+  <div class="section-body reveal reveal-d2">
+    <p>Tackling this situation required mixed methods: quantitative surveying to explore the pervasiveness of issues, while direct observation and in-depth interviewing were essential to deep-dive their severity.</p>
+  </div>
+
+  <div class="approach-row reveal reveal-d3">
+    <div class="approach-pill"><div class="dot" style="background: var(--accent);"></div>Quantitative Survey</div>
+    <div class="approach-pill"><div class="dot" style="background: var(--accent-green);"></div>Direct Observation</div>
+    <div class="approach-pill"><div class="dot" style="background: var(--accent-warm);"></div>In-depth Interviews</div>
+  </div>
+
+  <div class="rq-grid reveal" style="margin-top: 2.5rem;">
+    <div class="rq-card">
+      <div class="rq-num">Research Question 01</div>
+      <h3>Who are the churned users?</h3>
+      <p>Answering this helps tailor the product to accommodate the needs of different user segments.</p>
+    </div>
+    <div class="rq-card">
+      <div class="rq-num">Research Question 02</div>
+      <h3>Why did they drop?</h3>
+      <p>This insight is crucial for developing more effective engagement strategies, including improving the design.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- FINDINGS -->
+<section id="findings">
+  <div class="section-label reveal">03 — Findings</div>
+  <h2 class="section-title reveal reveal-d1">Three layers of insight<br>from the data</h2>
+
+  <div class="findings-tabs reveal reveal-d2">
+    <button class="f-tab active" data-tab="1" onclick="switchTab(1)">
+      <span class="tab-num">01</span>Who Are They
+    </button>
+    <button class="f-tab" data-tab="2" onclick="switchTab(2)">
+      <span class="tab-num">02</span>Hardware Issues
+    </button>
+    <button class="f-tab" data-tab="3" onclick="switchTab(3)">
+      <span class="tab-num">03</span>Why They Limited Usage
+    </button>
+  </div>
+
+  <div class="findings-panels">
+    <div class="f-panel active" id="tab-panel-1">
+      <div class="f-panel-header">
+        <div class="f-panel-title">Infrequent drivers, not lost users</div>
+        <div class="f-panel-desc">These users are infrequent drivers accustomed to completing tasks manually, making Kiki Auto a nice-to-have rather than essential. ~80% claimed to be active. Predominantly aged 35–44, they are business owners, engineers, and lawyers in big cities.</div>
+      </div>
+      <div class="f-panel-image" onclick="openLightbox(this)">
+        <img src="images/finding-who.png" alt="Who are churned users">
+      </div>
+    </div>
+
+    <div class="f-panel" id="tab-panel-2">
+      <div class="f-panel-header">
+        <div class="f-panel-title">Car screens driving disproportionate issues</div>
+        <div class="f-panel-desc">Some car screens saw above-average percentages of Kiki Auto users reporting issues and requiring support. Brands like Elliview and Safeview clustered in the high-issue, high-support quadrant — pointing to hardware compatibility as a systemic barrier.</div>
+      </div>
+      <div class="f-panel-image" onclick="openLightbox(this)">
+        <img src="images/finding-hardware.png" alt="Hardware issue scatter plot">
+      </div>
+    </div>
+
+    <div class="f-panel" id="tab-panel-3">
+      <div class="f-panel-header">
+        <div class="f-panel-title">Barriers, not abandonment</div>
+        <div class="f-panel-desc">Inactive users hadn't completely abandoned Kiki Auto. They encountered barriers at the intersection of the Kiki Auto product, the driving environment, and customer delivery — a combination of incompatible car screens, fat-phone-is-fulfilling-enough mindset, and inaccuracies in core features.</div>
+      </div>
+      <div class="f-panel-image" onclick="openLightbox(this)">
+        <img src="images/finding-why.png" alt="UX barriers Venn diagram">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="section-label reveal">04 — Impact</div>
+  <h2 class="section-title reveal reveal-d1">Findings that reshaped<br>the product roadmap</h2>
+  <div class="section-body reveal reveal-d2">
+    <p>Findings from the study were eye-opening: the users the team thought had churned were still using Kiki Auto, only with a lower frequency than expected. The team came back from fieldwork with a deeper understanding of who inactive users are, their needs while driving, and how they actually use Kiki.</p>
+  </div>
+
+  <div class="impact-grid">
+    <div class="impact-card reveal">
+      <h3>Voice Processing Accuracy Improved</h3>
+      <p>After the study, Kiki Auto's voice processing accuracy was enhanced and overall app stability was improved based on the specific failure modes observed in the field.</p>
+    </div>
+    <div class="impact-card reveal reveal-d1">
+      <h3>New Features Developed from Insights</h3>
+      <p>The product team developed a new traffic-checking feature and validated that speed limit warnings — a top user need — required accuracy improvements. Backlog was reprioritized accordingly.</p>
+    </div>
+  </div>
+
+  <div class="img-stack reveal" style="margin-top: 2rem;">
+    <div class="img-item" onclick="openLightbox(this)">
+      <img src="images/finding-impact.png" alt="Design improvements">
+      <div class="img-caption">Concrete design and feature improvements resulting from research findings</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="author">Ha Luu — UX Researcher</p>
+  <p>Kiki Auto Inactive Users Study, 2023</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <img id="lightboxImg" src="" alt="Enlarged view">
+</div>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrollTop / docHeight) * 100 + '%';
+}
+
+let lastScroll = 0;
+const nav = document.getElementById('mainNav');
+function updateNav() {
+  const s = window.scrollY;
+  if (s > lastScroll && s > 80) nav.classList.add('hidden');
+  else nav.classList.remove('hidden');
+  lastScroll = s;
+}
+
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(sec => { if (window.scrollY >= sec.offsetTop - 200) current = sec.id; });
+  navLinks.forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+  });
+}
+
+const reveals = document.querySelectorAll('.reveal');
+function checkReveal() {
+  reveals.forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) el.classList.add('visible');
+  });
+}
+
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => { updateProgress(); updateNav(); updateActiveLink(); checkReveal(); ticking = false; });
+    ticking = true;
+  }
+});
+checkReveal();
+
+function switchTab(n) {
+  document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.f-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.f-tab[data-tab="${n}"]`).classList.add('active');
+  document.getElementById(`tab-panel-${n}`).classList.add('active');
+}
+
+function openLightbox(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const t = document.querySelector(this.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
